@@ -1,0 +1,7 @@
+services:
+  mysql:
+    image: mysql:8.0
+    port: 3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: duke_wallet_database

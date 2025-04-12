@@ -1,0 +1,124 @@
+import { useState, useEffect, useRef } from "react";
+
+interface LogMessage {
+  service: string;
+  level: string;
+  message: string;
+}
+
+function LogView() {
+  const [logs, setLogs] = useState<Record<string, LogMessage[]>>({});
+  const [services, setServices] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<string | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const ws = useRef<WebSocket | null>(null); // Ref to the WebSocket object
+
+  useEffect(() => {
+    fetch("/api/config/services")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        const serviceNames = Object.keys(data);
+        setServices(serviceNames);
+        if (serviceNames.length > 0) {
+          setActiveTab(serviceNames[0]);
+        }
+        const initialLogs: Record<string, LogMessage[]> = {};
+        serviceNames.forEach((service) => (initialLogs[service] = []));
+        setLogs(initialLogs);
+
+        ws.current = new WebSocket("ws://localhost:8080/ws/logs");
+
+        ws.current.onmessage = (event: MessageEvent) => {
+          if (!isPaused) {
+            try {
+              const message = JSON.parse(event.data);
+              setLogs((prevLogs) => {
+                const updatedLogs = { ...prevLogs };
+                if (updatedLogs[message.service]) {
+                  updatedLogs[message.service] = [
+                    ...updatedLogs[message.service],
+                    message,
+                  ];
+                } else {
+                  updatedLogs[message.service] = [message];
+                }
+                return updatedLogs;
+              });
+            } catch (error) {
+              console.error("Failed to parse WebSocket message:", error);
+            }
+          }
+        };
+
+        ws.current.onclose = () => {
+          console.log("WebSocket connection closed");
+        };
+
+        ws.current.onerror = (error) => {
+          console.error("WebSocket error:", error);
+        };
+
+        return () => {
+          if (ws.current) {
+            ws.current.close();
+          }
+        };
+      })
+      .catch((error) => {
+        console.error("Error fetching services:", error);
+      });
+  }, [isPaused]); // Re-establish WebSocket connection on pause/resume
+
+  const handleTabClick = (serviceName: string) => {
+    setActiveTab(serviceName);
+  };
+
+  const handlePauseResumeClick = () => {
+    setIsPaused(!isPaused);
+  };
+
+  return (
+    <div>
+      <h2>Logs</h2>
+      <div className="log-controls">
+        <button onClick={handlePauseResumeClick}>
+          {isPaused ? "Resume" : "Pause"}
+        </button>
+      </div>
+      <div className="log-tab-headers">
+        {services.map((serviceName) => (
+          <button
+            key={serviceName}
+            className={`tab-button ${
+              activeTab === serviceName ? "active" : ""
+            }`}
+            onClick={() => handleTabClick(serviceName)}
+          >
+            {serviceName}
+          </button>
+        ))}
+      </div>
+      <div className="log-tab-content">
+        {activeTab && (
+          <div className="log-container">
+            {logs[activeTab] &&
+              logs[activeTab].map((log, index) => (
+                <p key={index} className={`log-line log-level-${log.level}`}>
+                  [{log.level.toUpperCase()}] {log.message}
+                </p>
+              ))}
+            {!logs[activeTab] && <p>No logs yet for {activeTab}.</p>}
+          </div>
+        )}
+        {!activeTab && <p>Select a service to view logs.</p>}
+      </div>
+    </div>
+  );
+}
+
+export default LogView;

@@ -1,0 +1,62 @@
+# Go specific
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+
+# Go workspace files
+/vendor/
+/Godeps/
+
+# Binary files
+/bin/
+/dist/
+/build/
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific
+/tmp/
+*.log
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Web specific
+/web/node_modules/
+/web/.next/
+/web/out/
+/web/.cache/
+/web/dist/
+/web/.env
+/web/.env.local
+/web/.env.development.local
+/web/.env.test.local
+/web/.env.production.local
+
+# Docker specific
+*.compose.yml
+docker-compose.override.yml
+
+# Temporary files
+/tester-compose*/
