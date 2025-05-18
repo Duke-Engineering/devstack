@@ -1,12 +1,17 @@
 package cmd
 
 import (
+	"context"
+	"duke-services/internal/server"
 	"duke-services/utils"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -19,6 +24,10 @@ var runCmd = &cobra.Command{
 - Then, it starts the web interface.
 - On Ctrl+C, it gracefully stops the web server and then runs 'down' to stop and clean up services.`,
 	Run: func(cmd *cobra.Command, args []string) {
+		serverOpts := &utils.ServerOpts{
+			Port:   8050,
+			WebDir: filepath.Join(".", "web", "dist"),
+		}
 
 		servicesAlreadyUp := false
 		fmt.Println("compose dir: ", utils.ComposeDir)
@@ -26,7 +35,6 @@ var runCmd = &cobra.Command{
 		fmt.Println("compose dir: ", utils.ComposeDir)
 		if utils.ComposeDir != "" {
 			// Check if containers from this project are actually running
-			// This is more robust than just checking if composeDir exists.
 			if utils.CheckDockerComposeStatus(utils.ComposeDir) {
 				fmt.Println("Docker Compose services appear to be already running.")
 				servicesAlreadyUp = true
@@ -39,29 +47,55 @@ var runCmd = &cobra.Command{
 				utils.ComposeDir = "" // Reset to trigger new 'up'
 			}
 		}
+
+		// Create a new HTTP server
+		srv := &http.Server{
+			Addr: fmt.Sprintf(":%d", serverOpts.Port),
+		}
+
+		// Set up a Mux to handle routes
+		mux := server.NewServer(serverOpts)
+
+		// Set up the server
+		srv.Handler = mux
+
 		// if services are not already up, run the up command
 		if !servicesAlreadyUp {
 			upCmd.Run(upCmd, args) // Call the Run function of upCmd
-			// after up, run the web command
-			webCmd.Run(webCmd, args) // Call the Run function of webCmd
 		}
 
-		// if services are already up, run the web command
-		if servicesAlreadyUp {
-			webCmd.Run(webCmd, args) // Call the Run function of webCmd
+		// Channel to listen for OS signals
+		quit := make(chan os.Signal, 1)
+		// Register to receive interrupt and terminate signals
+		signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+
+		// Goroutine to start the server
+		go func() {
+			fmt.Printf("Starting web server on http://localhost:%d\n", serverOpts.Port)
+			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("Error starting web server: %v", err)
+			}
+		}()
+
+		// Block until we receive a signal
+		<-quit
+		log.Println("Shutting down gracefully...")
+
+		// Create a context with a timeout for graceful shutdown
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+
+		// Attempt to gracefully shut down the server
+		if err := srv.Shutdown(ctx); err != nil {
+			log.Printf("Web server forced to shutdown: %v", err)
 		}
 
-		// if ctrl+c, run the down command
-		c := make(chan os.Signal, 1)
-		signal.Notify(c, os.Interrupt, syscall.SIGTERM)
+		log.Println("Web server stopped. Stopping Docker Compose services...")
 
-		// wait for the signal
-		<-c
-		// --- Run the `down` command logic ---
-		fmt.Println("Stopping and cleaning up Docker Compose services...")
-		downCmd.Run(downCmd, args) // Call the Run function of downCmd
+		// Run the down command to stop Docker Compose services
+		downCmd.Run(downCmd, args)
 
-		fmt.Println("All services stopped and environment cleaned up.")
+		log.Println("All services stopped and environment cleaned up.")
 	},
 }
 

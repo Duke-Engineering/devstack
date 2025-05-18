@@ -15,6 +15,11 @@ var (
 	StateFile  = filepath.Join(os.TempDir(), "duke-compose-state.json")
 )
 
+type ServerOpts struct {
+	Port   int
+	WebDir string
+}
+
 // isCommandAvailable checks if a command is available in the system's PATH.
 func IsCommandAvailable(command string) bool {
 	_, err := exec.LookPath(command)
