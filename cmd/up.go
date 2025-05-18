@@ -30,11 +30,11 @@ var upCmd = &cobra.Command{
 			return
 		}
 
-		if cfgFile == "" {
+		if utils.CfgFile == "" {
 			fmt.Println("Please specify a configuration file using the --config flag.")
 			return
 		}
-		cfg, err := config.LoadConfig(cfgFile)
+		cfg, err := config.LoadConfig(utils.CfgFile)
 		if err != nil {
 			log.Fatalf("Error loading configuration: %v", err)
 		}
@@ -49,14 +49,14 @@ var upCmd = &cobra.Command{
 			log.Fatalf("Error creating temporary directory: %v", err)
 		}
 
-		composeDir = tempDir // Store the temporary directory path
+		utils.ComposeDir = tempDir // Store the temporary directory path
 
 		// Save the compose directory path to the state file
-		if err := SaveComposeDir(composeDir); err != nil {
+		if err := SaveComposeDir(utils.ComposeDir); err != nil {
 			log.Printf("Warning: Failed to save compose directory path: %v", err)
 		}
 
-		fmt.Println("Compose directory:", composeDir) // Debugging line
+		fmt.Println("Compose directory:", utils.ComposeDir) // Debugging line
 
 		composeFile := filepath.Join(tempDir, "docker-compose.yml")
 		err = os.WriteFile(composeFile, []byte(yamlContent), 0644)

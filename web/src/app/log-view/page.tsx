@@ -12,6 +12,10 @@ function LogView() {
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const ws = useRef<WebSocket | null>(null); // Ref to the WebSocket object
+  const [filterLevels, setFilterLevels] = useState({
+    info: true,
+    error: true,
+  });
 
   useEffect(() => {
     fetch("/api/config/services")
@@ -33,7 +37,7 @@ function LogView() {
 
         ws.current = new WebSocket("ws://localhost:8080/ws/logs");
 
-        ws.current.onmessage = (event: MessageEvent) => {
+        ws.current.onmessage = (event) => {
           if (!isPaused) {
             try {
               const message = JSON.parse(event.data);
@@ -72,7 +76,7 @@ function LogView() {
       .catch((error) => {
         console.error("Error fetching services:", error);
       });
-  }, [isPaused]); // Re-establish WebSocket connection on pause/resume
+  }, [isPaused]);
 
   const handleTabClick = (serviceName: string) => {
     setActiveTab(serviceName);
@@ -82,6 +86,23 @@ function LogView() {
     setIsPaused(!isPaused);
   };
 
+  const handleClearLogsClick = () => {
+    setLogs((prevLogs) => {
+      const clearedLogs = { ...prevLogs };
+      if (activeTab) {
+        clearedLogs[activeTab] = [];
+      }
+      return clearedLogs;
+    });
+  };
+
+  const handleFilterChange = (level: string) => {
+    setFilterLevels((prevLevels) => ({
+      ...prevLevels,
+      [level]: !prevLevels[level as keyof typeof prevLevels],
+    }));
+  };
+
   return (
     <div>
       <h2>Logs</h2>
@@ -89,6 +110,28 @@ function LogView() {
         <button onClick={handlePauseResumeClick}>
           {isPaused ? "Resume" : "Pause"}
         </button>
+        {activeTab && (
+          <button onClick={handleClearLogsClick}>Clear Logs</button>
+        )}
+        <div className="log-filter">
+          <span>Filter:</span>
+          <label>
+            <input
+              type="checkbox"
+              checked={filterLevels.info}
+              onChange={() => handleFilterChange("info")}
+            />
+            Info
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={filterLevels.error}
+              onChange={() => handleFilterChange("error")}
+            />
+            Error
+          </label>
+        </div>
       </div>
       <div className="log-tab-headers">
         {services.map((serviceName) => (
@@ -107,11 +150,15 @@ function LogView() {
         {activeTab && (
           <div className="log-container">
             {logs[activeTab] &&
-              logs[activeTab].map((log, index) => (
-                <p key={index} className={`log-line log-level-${log.level}`}>
-                  [{log.level.toUpperCase()}] {log.message}
-                </p>
-              ))}
+              logs[activeTab]
+                .filter(
+                  (log) => filterLevels[log.level as keyof typeof filterLevels]
+                )
+                .map((log, index) => (
+                  <p key={index} className={`log-line log-level-${log.level}`}>
+                    [{log.level.toUpperCase()}] {log.message}
+                  </p>
+                ))}
             {!logs[activeTab] && <p>No logs yet for {activeTab}.</p>}
           </div>
         )}

@@ -6,8 +6,8 @@ import ConfigEditor from "./app/config-editor";
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="app">
+    <div className="app">
+      <BrowserRouter>
         <header className="app-header">
           <h1>Local Microservice Tester</h1>
           <nav>
@@ -31,8 +31,8 @@ function App() {
             <Route path="/config" element={<ConfigEditor />} />
           </Routes>
         </main>
-      </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </div>
   );
 }
 

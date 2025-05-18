@@ -23,14 +23,14 @@ var downCmd = &cobra.Command{
 		}
 
 		// Load the compose directory path from the state file
-		composeDir = LoadComposeDir()
+		utils.ComposeDir = LoadComposeDir()
 
-		if composeDir == "" {
+		if utils.ComposeDir == "" {
 			fmt.Println("No active Docker Compose environment found.")
 			return
 		}
 
-		composeFile := filepath.Join(composeDir, "docker-compose.yml")
+		composeFile := filepath.Join(utils.ComposeDir, "docker-compose.yml")
 		fmt.Println("Stopping microservices using Docker Compose...")
 		dockerComposeDownCmd := exec.Command("docker-compose", "-f", composeFile, "down")
 		dockerComposeDownCmd.Stdout = os.Stdout
@@ -39,8 +39,8 @@ var downCmd = &cobra.Command{
 		if err != nil {
 			log.Fatalf("Error running docker-compose down: %v", err)
 		}
-		defer os.RemoveAll(composeDir) // Clean up temporary directory
-		composeDir = ""                // Reset the compose directory
+		defer os.RemoveAll(utils.ComposeDir) // Clean up temporary directory
+		utils.ComposeDir = ""                // Reset the compose directory
 
 		// Clear the state file
 		if err := ClearComposeDir(); err != nil {

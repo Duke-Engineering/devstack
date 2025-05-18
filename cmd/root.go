@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 
+	"duke-services/utils"
+
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -25,12 +27,12 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is ./config.yaml)")
+	rootCmd.PersistentFlags().StringVar(&utils.CfgFile, "config", "", "config file (default is ./config.yaml)")
 }
 
 func initConfig() {
-	if cfgFile != "" {
-		viper.SetConfigFile(cfgFile)
+	if utils.CfgFile != "" {
+		viper.SetConfigFile(utils.CfgFile)
 	} else {
 		viper.AddConfigPath(".")
 		viper.SetConfigName("config")

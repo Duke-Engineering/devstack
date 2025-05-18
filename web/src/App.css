@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  width: 100%;
 }
 
 .app-header {
@@ -151,4 +152,81 @@
 
 .log-controls button:hover {
   background-color: #ddd;
+}
+
+.log-controls {
+  margin-bottom: 1rem;
+  display: flex;
+  /* To arrange buttons horizontally */
+  align-items: center;
+  /* Vertically align items */
+}
+
+.log-controls button {
+  padding: 0.5rem 1rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  background-color: #f0f0f0;
+}
+
+.log-controls button:hover {
+  background-color: #ddd;
+}
+
+.log-controls {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.log-controls button {
+  padding: 0.5rem 1rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  background-color: #f0f0f0;
+}
+
+.log-controls button:hover {
+  background-color: #ddd;
+}
+
+.log-filter {
+  margin-left: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.log-filter span {
+  margin-right: 0.5rem;
+}
+
+.log-filter label {
+  margin-left: 0.5rem;
+}
+
+.log-filter input[type="checkbox"] {
+  margin-right: 0.2rem;
+}
+
+.config-textarea {
+  width: 100%;
+  min-height: 300px;
+  font-family: monospace;
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+  background: #f4f4f4;
+}
+
+.config-textarea:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
