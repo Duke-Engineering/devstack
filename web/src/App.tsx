@@ -1,38 +1,24 @@
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
-import "./App.css";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ServiceList from "./app/service-list";
 import LogView from "./app/log-view";
 import ConfigEditor from "./app/config-editor";
+import Sidebar from "./components/sidebar";
 
 function App() {
   return (
-    <div className="app">
-      <BrowserRouter>
-        <header className="app-header">
-          <h1>Local Microservice Tester</h1>
-          <nav>
-            <ul>
-              <li>
-                <Link to="/">Services</Link>
-              </li>
-              <li>
-                <Link to="/logs">Logs</Link>
-              </li>
-              <li>
-                <Link to="/config">Config</Link>
-              </li>
-            </ul>
-          </nav>
-        </header>
-        <main className="app-main">
+    <BrowserRouter>
+      <Sidebar />
+
+      <main className="py-10 lg:pl-72">
+        <div className="px-4 sm:px-6 lg:px-8">
           <Routes>
             <Route path="/" element={<ServiceList />} />
             <Route path="/logs" element={<LogView />} />
             <Route path="/config" element={<ConfigEditor />} />
           </Routes>
-        </main>
-      </BrowserRouter>
-    </div>
+        </div>
+      </main>
+    </BrowserRouter>
   );
 }
 

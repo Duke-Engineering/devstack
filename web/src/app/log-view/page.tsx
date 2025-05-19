@@ -105,7 +105,14 @@ function LogView() {
 
   return (
     <div>
-      <h2>Logs</h2>
+      <div className="md:flex md:items-center md:justify-between mb-6">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl/7 font-bold text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+            Logs
+          </h2>
+        </div>
+      </div>
+
       <div className="log-controls">
         <button onClick={handlePauseResumeClick}>
           {isPaused ? "Resume" : "Pause"}
