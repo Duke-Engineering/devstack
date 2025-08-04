@@ -20,9 +20,9 @@ var runCmd = &cobra.Command{
 	Use:   "run",
 	Short: "Start the web interface and manage Docker Compose environment",
 	Long: `This command orchestrates the microservice environment:
-- If Docker Compose services are not running, it will run 'up'.
-- Then, it starts the web interface.
-- On Ctrl+C, it gracefully stops the web server and then runs 'down' to stop and clean up services.`,
+			- If Docker Compose services are not running, it will run 'up'.
+			- Then, it starts the web interface.
+			- On Ctrl+C, it gracefully stops the web server and then runs 'down' to stop and clean up services.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		serverOpts := &utils.ServerOpts{
 			Port:   8050,
